@@ -29,11 +29,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Add the oldest Home Assistant release hacs.json allows (2026.11.0)
-          # here once pytest-homeassistant-custom-component publishes a
-          # release for it. The 2026.10 harness doesn't run on 2026.11.
           - name: pinned
             harness: -r requirements_test.txt
+          # The oldest Home Assistant release hacs.json allows.
+          - name: oldest
+            harness: pytest-homeassistant==2026.11.0
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

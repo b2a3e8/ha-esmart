@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 from homeassistant.core import HomeAssistant
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.esmart.client import NotConnected
 from custom_components.esmart.const import (
@@ -30,11 +30,6 @@ PASSWORD = "secretsecretsecret00"
 
 def load_fixture(name: str) -> Any:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Let Home Assistant load custom_components/esmart."""
 
 
 class FakeClient:

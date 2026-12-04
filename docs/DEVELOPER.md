@@ -54,18 +54,20 @@ pytest --cov=custom_components/esmart
 ruff format . && ruff check .
 ```
 
-`requirements_test.txt` pins the test harness to a known Home Assistant
-release. `slixmpp` comes from the manifest's `requirements`, so keep the
-version above in sync with it.
+`requirements_test.txt` pins the test harness,
+[`pytest-homeassistant`](https://github.com/home-assistant/core/tree/dev/packages/pytest-homeassistant),
+to a known Home Assistant release; its version matches the Home Assistant
+release it installs. `slixmpp` comes from the manifest's `requirements`, so
+keep the version above in sync with it.
 
 The tests never touch the network: `tests/conftest.py` replaces the XMPP
 client with a fake that replays the sanitized messages in `tests/fixtures/`.
 
-CI runs the tests against the pinned harness. It's meant to also run them
-against the oldest Home Assistant that `hacs.json` allows, but there's no
-harness for 2026.11.0 yet, so that job is missing for now (see the comment in
-[`tests.yml`](../.github/workflows/tests.yml)). Dependabot bumps
-`requirements_test.txt` once a newer harness is out.
+CI runs the tests against the pinned harness and against the oldest Home
+Assistant that `hacs.json` allows (see
+[`tests.yml`](../.github/workflows/tests.yml)); keep that job in sync when you
+raise the minimum. Dependabot bumps `requirements_test.txt` once a newer
+harness is out.
 
 To try a change in a real Home Assistant, copy or symlink
 `custom_components/esmart` into its `config/custom_components` folder and
