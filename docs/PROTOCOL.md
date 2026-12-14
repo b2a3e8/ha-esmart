@@ -66,8 +66,8 @@ Every message has the same envelope:
 ## Details
 
 - **Node types** (`type_id`): 2 lamp, 3 dimmable lamp, 4 blind, shutter or
-  awning, 6 heating. Some firmwares localise `type_name` ("Lampe",
-  "Store"), which is matched as a fallback.
+  awning, 6 heating, 19 lockable blind. Some firmwares localise `type_name`
+  ("Lampe", "Store"), which is matched as a fallback.
 - **Operations** carry the node `id` plus one or more of `onoff`
   (`"on"`/`"off"`), `dimming` (a string such as `"60%"`), `position`,
   `orientation`, `setpoint` and `stop: true`.
