@@ -30,6 +30,7 @@ from .const import (
     METRIC_TEMPERATURE,
     NODE_TYPE_DIMMABLE_LIGHT,
     NODE_TYPE_LIGHT,
+    NODE_TYPE_LOCKABLE_BLIND,
     NODE_TYPE_SHUTTER,
     NODE_TYPE_THERMOSTAT,
     PROTOCOL_VERSION,
@@ -42,7 +43,12 @@ def classify_node(type_id: Any, type_name: Any) -> str | None:
     name = str(type_name or "").lower()
     if type_id in (NODE_TYPE_LIGHT, NODE_TYPE_DIMMABLE_LIGHT) or "lamp" in name:
         return KIND_LIGHT
-    if type_id == NODE_TYPE_SHUTTER or "store" in name or "shutter" in name:
+    if (
+        type_id in (NODE_TYPE_SHUTTER, NODE_TYPE_LOCKABLE_BLIND)
+        or "store" in name
+        or "shutter" in name
+        or "blind" in name
+    ):
         return KIND_COVER
     if type_id == NODE_TYPE_THERMOSTAT or "heating" in name:
         return KIND_CLIMATE
