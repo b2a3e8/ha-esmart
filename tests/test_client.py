@@ -410,6 +410,10 @@ async def test_session_start_joins_rooms_from_roster(
     assert callbacks.connection == [True]
     assert client._session_ready.is_set()
     assert client._watchdog_task is not None
+    assert client._refresh_task is not None
+    client._closing = True  # don't start a reconnect loop
+    client._handle_connection_lost("test")
+    assert client._refresh_task is None
 
 
 async def test_pairing_is_accepted_by_subscription(client: ESmartClient) -> None:
@@ -481,6 +485,37 @@ async def test_watchdog_reconnects_when_ping_is_unanswered(
     ):
         await client._async_watchdog()
     disconnect.assert_called_once_with(0.0)
+
+
+async def test_state_refresh_requests_data_from_every_room(
+    client: ESmartClient,
+) -> None:
+    sent = _make_live(client)
+    other = ROOM.replace("@", "2@", 1)
+    client._rooms = {ROOM, other}
+
+    def _send_once(mto: str, mbody: str, mtype: str) -> None:
+        sent.append({"to": mto, **json.loads(mbody)})
+        client._closing = True  # end the loop after this round
+
+    client.send_message = _send_once  # type: ignore[method-assign]
+    with patch.object(client_mod, "STATE_REFRESH_INTERVAL_SECONDS", 0):
+        await client._async_state_refresh()
+    assert sorted(msg["to"] for msg in sent) == sorted([ROOM, other])
+    for msg in sent:
+        assert msg["headers"]["method"] == "GET"
+        assert msg["headers"]["type"] == "data"
+        assert msg["body"] == {"summary": "data"}
+
+
+async def test_state_refresh_stops_without_a_session(client: ESmartClient) -> None:
+    client._rooms = {ROOM}
+    with (
+        patch.object(client_mod, "STATE_REFRESH_INTERVAL_SECONDS", 0),
+        patch.object(client, "_send_json") as send,
+    ):
+        await client._async_state_refresh()
+    send.assert_not_called()
 
 
 async def test_disconnect_closes_the_stream(client: ESmartClient) -> None:

@@ -60,9 +60,12 @@ DEFAULT_SETPOINT_MAX: Final = 24.0
 DEFAULT_SETPOINT_STEP: Final = 1.0
 
 
-# Keywords in a cover's name that mark it as an awning. eSMART reports awnings
-# with the same type as blinds ("Store"), so the name is the only hint.
-AWNING_KEYWORDS: Final = ("markise", "awning", "banne", "toile", "tenda")
+# Words in a cover's name that mark it as an awning. eSMART reports awnings
+# with the same type as blinds ("Store"), so the name is the only hint. They
+# match as whole words (plural "s" allowed), so "toile" doesn't hit "Toilette".
+AWNING_WORDS: Final = ("awning", "banne", "toile", "tenda")
+# These match anywhere in the name, for German compounds ("Terrassenmarkise").
+AWNING_STEMS: Final = ("markise",)
 
 # Prefix of the XMPP usernames the integration generates. If pairing finishes
 # before the roster lists the wall unit, the entry uses the username as unique

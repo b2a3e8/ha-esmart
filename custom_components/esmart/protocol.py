@@ -12,10 +12,12 @@ import contextlib
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 import math
+import re
 from typing import Any
 
 from .const import (
-    AWNING_KEYWORDS,
+    AWNING_STEMS,
+    AWNING_WORDS,
     DEFAULT_SETPOINT_MAX,
     DEFAULT_SETPOINT_MIN,
     DEFAULT_SETPOINT_STEP,
@@ -55,10 +57,19 @@ def classify_node(type_id: Any, type_name: Any) -> str | None:
     return None
 
 
+# A whole awning word: no letter right before it or after its optional plural
+# "s". Digits and punctuation count as breaks, so "Awning1" still matches.
+_AWNING_WORD_RE = re.compile(
+    rf"(?<![^\W\d_])(?:{'|'.join(map(re.escape, AWNING_WORDS))})s?(?![^\W\d_])"
+)
+
+
 def is_awning(name: str) -> bool:
     """Guess from a cover's name whether it is an awning rather than a blind."""
     lowered = name.lower()
-    return any(keyword in lowered for keyword in AWNING_KEYWORDS)
+    return any(stem in lowered for stem in AWNING_STEMS) or bool(
+        _AWNING_WORD_RE.search(lowered)
+    )
 
 
 def installation_id(room_jid: str) -> str:
