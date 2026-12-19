@@ -35,6 +35,9 @@ On top of it, the integration does this:
   exponential backoff, from 5 s up to 5 min. slixmpp's own retries are
   cancelled whenever a connect attempt fails, so only one retry loop ever
   runs. A ping every 2 minutes catches links that died silently.
+- **State refresh:** every hour the client asks each joined room for its
+  node data again, so an update lost on a live link can't leave an entity
+  wrong for good. Reconnects already pull the full state.
 - **Rejected credentials** (SASL `not-authorized` and similar) stop the
   retries and start Home Assistant's reauth flow.
 - **Commands** raise `NotConnected` while the session is down. The hub turns

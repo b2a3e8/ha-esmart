@@ -67,6 +67,12 @@ OPERATION_COALESCE_SECONDS = 0.02
 WATCHDOG_INTERVAL_SECONDS = 120.0
 WATCHDOG_TIMEOUT_SECONDS = 10.0
 
+# The wall unit pushes state changes, but a push lost on a live link (no
+# reconnect, so no fresh initial sync) would leave an entity wrong for good.
+# Pull every joined room's current state now and then to bound that.
+STATE_REFRESH_INTERVAL_SECONDS = 3600.0
+DATA_REQUEST: tuple[str, dict[str, Any]] = ("data", {"summary": "data"})
+
 # A device-room join can fail for a while: right after pairing the wall unit may
 # not have added this remote to the member list yet (407), and after a restart
 # our previous session can still hold the nickname (409). Retry with growing
@@ -345,6 +351,7 @@ class ESmartClient(_ReuseSSLContext, slixmpp.ClientXMPP):
         self._auth_failed = False
         self._reconnect_task: asyncio.Task[None] | None = None
         self._watchdog_task: asyncio.Task[None] | None = None
+        self._refresh_task: asyncio.Task[None] | None = None
         self._tasks: set[asyncio.Task[Any]] = set()
 
         _use_starttls_only(self)
@@ -467,6 +474,7 @@ class ESmartClient(_ReuseSSLContext, slixmpp.ClientXMPP):
         if self._reconnect_task is not None and not self._reconnect_task.done():
             self._reconnect_task.cancel()
         self._stop_watchdog()
+        self._stop_state_refresh()
         for handle in (
             *self._flush_handles.values(),
             *self._room_retry_handles.values(),
@@ -547,6 +555,7 @@ class ESmartClient(_ReuseSSLContext, slixmpp.ClientXMPP):
         for room in rooms:
             await self.async_join_room(room)
         self._start_watchdog()
+        self._start_state_refresh()
 
     def _on_disconnected(self, reason: Any) -> None:
         self._call_on_loop(self._handle_connection_lost, reason)
@@ -555,6 +564,7 @@ class ESmartClient(_ReuseSSLContext, slixmpp.ClientXMPP):
         self._session_ready.clear()
         self._on_connection(False)
         self._stop_watchdog()
+        self._stop_state_refresh()
         if self._closing:
             _LOGGER.debug("eSMART disconnected (shutting down): %s", reason)
             return
@@ -638,6 +648,27 @@ class ESmartClient(_ReuseSSLContext, slixmpp.ClientXMPP):
                 return
             except Exception as err:  # noqa: BLE001 - any reply means the link is up
                 _LOGGER.debug("eSMART health ping returned %s (link alive)", err)
+
+    # -- periodic state refresh --------------------------------------------
+
+    def _start_state_refresh(self) -> None:
+        self._stop_state_refresh()
+        self._refresh_task = self.loop.create_task(self._async_state_refresh())
+
+    def _stop_state_refresh(self) -> None:
+        if self._refresh_task is not None and not self._refresh_task.done():
+            self._refresh_task.cancel()
+        self._refresh_task = None
+
+    async def _async_state_refresh(self) -> None:
+        """Re-request every joined room's node data periodically."""
+        while not self._closing:
+            await asyncio.sleep(STATE_REFRESH_INTERVAL_SECONDS)
+            if self._closing or not self.session_ready:
+                return
+            for room in sorted(self._rooms):
+                _LOGGER.debug("Refreshing state for room %s", room)
+                self._request_data(room)
 
     def _on_connection_failed(self, reason: Any) -> None:
         self._call_on_loop(self._handle_connection_failed, reason)
@@ -910,7 +941,7 @@ class ESmartClient(_ReuseSSLContext, slixmpp.ClientXMPP):
         for msg_type, body in (
             ("capabilities", {}),
             ("config", {"data": "tablet"}),
-            ("data", {"summary": "data"}),
+            DATA_REQUEST,
             ("structure", {}),
             ("doors", {}),
             ("scene", {"fullConfig": False}),
@@ -921,6 +952,14 @@ class ESmartClient(_ReuseSSLContext, slixmpp.ClientXMPP):
                     from_jid=self.bare_jid, msg_type=msg_type, body=body
                 ),
             )
+
+    def _request_data(self, room_jid: str) -> None:
+        """Ask a room for the current state of all its nodes."""
+        msg_type, body = DATA_REQUEST
+        self._send_json(
+            room_jid,
+            protocol.build_get(from_jid=self.bare_jid, msg_type=msg_type, body=body),
+        )
 
     # -- commands ----------------------------------------------------------
     #
