@@ -34,6 +34,7 @@ NODE_TYPE_LIGHT: Final = 2
 NODE_TYPE_DIMMABLE_LIGHT: Final = 3
 NODE_TYPE_SHUTTER: Final = 4
 NODE_TYPE_THERMOSTAT: Final = 6
+NODE_TYPE_LOCKABLE_BLIND: Final = 19
 
 KIND_LIGHT: Final = "light"
 KIND_COVER: Final = "cover"
@@ -61,7 +62,7 @@ DEFAULT_SETPOINT_STEP: Final = 1.0
 
 # Keywords in a cover's name that mark it as an awning. eSMART reports awnings
 # with the same type as blinds ("Store"), so the name is the only hint.
-AWNING_KEYWORDS: Final = ("markise", "awning", "banne", "tenda")
+AWNING_KEYWORDS: Final = ("markise", "awning", "banne", "toile", "tenda")
 
 # Prefix of the XMPP usernames the integration generates. If pairing finishes
 # before the roster lists the wall unit, the entry uses the username as unique

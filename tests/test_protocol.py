@@ -185,3 +185,8 @@ def test_message_builders() -> None:
         "num": 2,
         "version": "v",
     }
+
+
+@pytest.mark.parametrize("type_name", ["Lockable Blind", None])
+def test_classify_lockable_blind(type_name: str | None) -> None:
+    assert classify_node(19, type_name) == KIND_COVER
