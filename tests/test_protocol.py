@@ -56,7 +56,17 @@ def test_classify_node(
         ("Markise 1", True),
         ("Terrace awning", True),
         ("Store banne", True),
+        ("Store-banne cuisine", True),
+        ("Toile terrasse", True),
+        ("Tenda 2", True),
+        ("Awnings", True),
+        # German compounds still count.
+        ("Terrassenmarkise", True),
         ("Store 1", False),
+        # Keywords inside other words don't.
+        ("Store Toilette", False),
+        ("Étoile", False),
+        ("Banner", False),
     ],
 )
 def test_is_awning(name: str, awning: bool) -> None:

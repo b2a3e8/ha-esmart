@@ -82,8 +82,9 @@ report a blind while it moves. When you send a command, Home Assistant shows
 the target position straight away. When someone moves a blind at the wall
 switch, Home Assistant only sees the new position once it has stopped.
 Awnings are reported the same way as blinds, so the integration recognises
-them by name: anything with "Markise", "Awning", "Banne" or "Tenda" in its
-name becomes an awning.
+them by name: a cover whose name contains the word "Awning", "Banne",
+"Toile" or "Tenda", or "Markise" anywhere (as in "Terrassenmarkise"),
+becomes an awning.
 
 **Heating.** You can only pick temperatures the wall unit allows, often 18 to
 24 °C in whole degrees. Anything in between is rounded to the closest allowed
